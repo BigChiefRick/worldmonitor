@@ -263,7 +263,7 @@ const ALLOWED_ENV_KEYS = new Set([
   'VITE_OPENSKY_RELAY_URL', 'OPENSKY_CLIENT_ID', 'OPENSKY_CLIENT_SECRET',
   'AISSTREAM_API_KEY', 'VITE_WS_RELAY_URL', 'FINNHUB_API_KEY', 'NASA_FIRMS_API_KEY',
   'OLLAMA_API_URL', 'OLLAMA_MODEL', 'WORLDMONITOR_API_KEY', 'WTO_API_KEY',
-  'AVIATIONSTACK_API', 'ICAO_API_KEY', 'UCDP_ACCESS_TOKEN', DESKTOP_AUTH_SECRET_ENV,
+  'AVIATIONSTACK_API', 'ICAO_API_KEY', 'ALERTS_IN_UA_API_TOKEN', 'UCDP_ACCESS_TOKEN', DESKTOP_AUTH_SECRET_ENV,
 ]);
 
 const CHROME_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -1265,6 +1265,17 @@ async function validateSecretAgainstProvider(key, rawValue, context = {}) {
 
     case 'ICAO_API_KEY':
       return ok('ICAO API key stored (verification requires NOTAM endpoint access)');
+
+    case 'ALERTS_IN_UA_API_TOKEN': {
+      const response = await fetchWithTimeout('https://api.alerts.in.ua/v1/alerts/active.json', {
+        headers: { Accept: 'application/json', Authorization: `Bearer ${value}`, 'User-Agent': CHROME_UA },
+      });
+      const text = await response.text();
+      if (isAuthFailure(response.status, text)) return fail('Alerts.in.ua rejected this token');
+      if (response.status === 429) return ok('Alerts.in.ua token accepted (rate limited)');
+      if (!response.ok) return fail(`Alerts.in.ua probe failed (${response.status})`);
+      return ok('Alerts.in.ua token verified');
+    }
 
     case DESKTOP_AUTH_SECRET_ENV:
       return ok('Desktop shared secret stored');

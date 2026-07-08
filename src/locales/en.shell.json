@@ -140,6 +140,7 @@
     "populationExposure": "Population Exposure",
     "securityAdvisories": "Security Advisories",
     "orefSirens": "Israel Sirens",
+    "ukraineAirAlerts": "Ukraine Air Alerts",
     "telegramIntel": "Telegram Intel",
     "startups": "Startups & VC",
     "vcblogs": "VC Insights & Essays",
@@ -267,6 +268,8 @@
     "features": {
       "orefSirens1": "Real-time Israel missile & rocket alerts",
       "orefSirens2": "Siren zone mapping with threat classification",
+      "ukraineAirAlerts1": "Active Ukraine air raid and threat alerts",
+      "ukraineAirAlerts2": "Server-side Alerts.in.ua token protection",
       "telegramIntel1": "Curated Telegram OSINT channels",
       "telegramIntel2": "Near-real-time conflict & geopolitical updates"
     }
@@ -618,6 +621,9 @@
     },
     "orefSirens": {
       "infoTooltip": "<strong>Israel Sirens</strong><br>Real-time rocket and missile siren alerts from Israel Home Front Command.<br><br>Data is polled every 10 seconds. A pulsing red indicator means active sirens are sounding."
+    },
+    "ukraineAirAlerts": {
+      "infoTooltip": "<strong>Ukraine Air Alerts</strong><br>Active air raid and threat alerts from Alerts.in.ua.<br><br>Requires ALERTS_IN_UA_API_TOKEN. The token stays server-side and the panel polls through the local/API proxy."
     },
     "pizzint": {
       "title": "Pentagon Pizza Index"

@@ -28,7 +28,8 @@ export type RuntimeSecretKey =
   | 'WORLDMONITOR_API_KEY'
   | 'WTO_API_KEY'
   | 'AVIATIONSTACK_API'
-  | 'ICAO_API_KEY';
+  | 'ICAO_API_KEY'
+  | 'ALERTS_IN_UA_API_TOKEN';
 
 export type RuntimeFeatureId =
   | 'aiGroq'
@@ -55,7 +56,8 @@ export type RuntimeFeatureId =
   | 'newsPerFeedFallback'
   | 'aviationStack'
   | 'ucdpConflicts'
-  | 'icaoNotams';
+  | 'icaoNotams'
+  | 'ukraineAirAlerts';
 
 export interface RuntimeFeatureDefinition {
   id: RuntimeFeatureId;
@@ -113,6 +115,7 @@ const defaultToggles: Record<RuntimeFeatureId, boolean> = {
   newsPerFeedFallback: false,
   aviationStack: true,
   icaoNotams: true,
+  ukraineAirAlerts: true,
 };
 
 export const RUNTIME_FEATURES: RuntimeFeatureDefinition[] = [
@@ -292,6 +295,13 @@ export const RUNTIME_FEATURES: RuntimeFeatureDefinition[] = [
     description: 'Airport closure detection for MENA airports from ICAO NOTAM data service.',
     requiredSecrets: ['ICAO_API_KEY'],
     fallback: 'Closures detected only via AviationStack flight cancellation data.',
+  },
+  {
+    id: 'ukraineAirAlerts',
+    name: 'Ukraine air alerts',
+    description: 'Active air raid and threat alerts from Alerts.in.ua.',
+    requiredSecrets: ['ALERTS_IN_UA_API_TOKEN'],
+    fallback: 'Ukraine Air Alerts panel shows a not-configured state.',
   },
 ];
 

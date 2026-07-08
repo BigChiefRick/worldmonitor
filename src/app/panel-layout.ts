@@ -1829,6 +1829,12 @@ export class PanelLayoutManager implements AppModule {
       _lockPanels ? [t('premium.features.orefSirens1'), t('premium.features.orefSirens2')] : undefined,
     );
 
+    this.lazyPanel('ukraine-air-alerts', () =>
+      import('@/components/UkraineAirAlertsPanel').then(m => new m.UkraineAirAlertsPanel()),
+      undefined,
+      _lockPanels ? [t('premium.features.ukraineAirAlerts1'), t('premium.features.ukraineAirAlerts2')] : undefined,
+    );
+
     this.lazyPanel('telegram-intel', () =>
       import('@/components/TelegramIntelPanel').then(m => new m.TelegramIntelPanel()),
       undefined,

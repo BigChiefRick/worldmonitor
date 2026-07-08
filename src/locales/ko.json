@@ -318,7 +318,8 @@
     "consumerPrices": "소비자 물가",
     "fearGreed": "공포 & 탐욕",
     "marketBreadth": "시장 폭",
-    "climateNews": "기후 뉴스"
+    "climateNews": "기후 뉴스",
+    "ukraineAirAlerts": "Ukraine Air Alerts"
   },
   "commands": {
     "prefixes": {
@@ -2343,6 +2344,15 @@
         "compactHours": "{{count}}h",
         "compactDays": "{{count}}d"
       }
+    },
+    "ukraineAirAlerts": {
+      "checking": "Checking Ukraine air alerts...",
+      "noAlerts": "No active Ukraine air alerts - all clear",
+      "notConfigured": "Alerts.in.ua API token not configured",
+      "activeAlerts": "{{count}} active Ukraine alert(s)",
+      "oblastSummary": "{{count}} oblast(s) affected",
+      "justNow": "just now",
+      "infoTooltip": "<strong>Ukraine Air Alerts</strong><br>Active air raid and threat alerts from Alerts.in.ua.<br><br>Requires ALERTS_IN_UA_API_TOKEN. The token stays server-side and the panel polls through the local/API proxy."
     }
   },
   "popups": {
@@ -3106,7 +3116,9 @@
       "orefSirens1": "실시간 이스라엘 미사일 및 로켓 경보",
       "orefSirens2": "경보 영역 지도 및 위협 분류",
       "telegramIntel1": "큐레이션된 Telegram OSINT 채널",
-      "telegramIntel2": "거의 실시간 분쟁 및 지정학 업데이트"
+      "telegramIntel2": "거의 실시간 분쟁 및 지정학 업데이트",
+      "ukraineAirAlerts1": "Active Ukraine air raid and threat alerts",
+      "ukraineAirAlerts2": "Server-side Alerts.in.ua token protection"
     }
   },
   "auth": {

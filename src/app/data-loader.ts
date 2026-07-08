@@ -95,6 +95,7 @@ import { fetchThermalEscalations } from '@/services/thermal-escalation';
 import { fetchCrossSourceSignals } from '@/services/cross-source-signals';
 import { fetchTelegramFeed } from '@/services/telegram-intel';
 import { fetchOrefAlerts, startOrefPolling, stopOrefPolling, onOrefAlertsUpdate } from '@/services/oref-alerts';
+import { fetchUkraineAirAlerts, startUkraineAirAlertsPolling, stopUkraineAirAlertsPolling, onUkraineAirAlertsUpdate } from '@/services/ukraine-air-alerts';
 import { getResilienceRanking } from '@/services/resilience';
 import { buildResilienceChoroplethMap } from '@/components/resilience-choropleth-utils';
 import { enrichEventsWithExposure } from '@/services/population-exposure';
@@ -488,6 +489,7 @@ export class DataLoaderManager implements AppModule {
     if (this.imageryRetryTimer) { clearTimeout(this.imageryRetryTimer); this.imageryRetryTimer = null; }
     this.applyTimeRangeFilterToNewsPanelsDebounced.cancel();
     stopOrefPolling();
+    stopUkraineAirAlertsPolling();
     if (this.boundMarketWatchlistHandler) {
       window.removeEventListener('wm-market-watchlist-changed', this.boundMarketWatchlistHandler as EventListener);
       this.boundMarketWatchlistHandler = null;
@@ -862,7 +864,7 @@ export class DataLoaderManager implements AppModule {
       } catch { /* non-fatal */ }
     }
     // Intelligence signals: run for any variant that shows these panels
-    if (shouldLoadAny(['cii', 'strategic-risk', 'strategic-posture', 'climate', 'population-exposure', 'security-advisories', 'radiation-watch', 'displacement', 'ucdp-events', 'satellite-fires', 'oref-sirens'])) {
+    if (shouldLoadAny(['cii', 'strategic-risk', 'strategic-posture', 'climate', 'population-exposure', 'security-advisories', 'radiation-watch', 'displacement', 'ucdp-events', 'satellite-fires', 'oref-sirens', 'ukraine-air-alerts'])) {
       tasks.push({ name: 'intelligence', task: () => runGuarded('intelligence', () => this.loadIntelligenceSignals()) });
     }
 
@@ -2720,6 +2722,23 @@ export class DataLoaderManager implements AppModule {
         } catch (error) {
           console.error('[Intelligence] OREF alerts fetch failed:', error);
           this.callPanel('oref-sirens', 'showError');
+        }
+      })());
+    }
+
+    // Ukraine air alerts (premium-locked on desktop without API key)
+    if (!_desktopLocked) {
+      tasks.push((async () => {
+        try {
+          const data = await fetchUkraineAirAlerts();
+          this.callPanel('ukraine-air-alerts', 'setData', data);
+          onUkraineAirAlertsUpdate((update) => {
+            this.callPanel('ukraine-air-alerts', 'setData', update);
+          });
+          startUkraineAirAlertsPolling();
+        } catch (error) {
+          console.error('[Intelligence] Ukraine air alerts fetch failed:', error);
+          this.callPanel('ukraine-air-alerts', 'showError');
         }
       })());
     }

@@ -59,8 +59,6 @@ import {
 } from '@/services/tab-store';
 import type { PanelTab, TabsState } from '@/services/tab-store';
 import { showToast } from '@/utils';
-import { loadMcpPanels, saveMcpPanel } from '@/services/mcp-store';
-import type { McpPanelSpec } from '@/services/mcp-store';
 import { getAuthState, subscribeAuthState } from '@/services/auth-state';
 import type { AuthSession } from '@/services/auth-state';
 import { PanelGateReason, getPanelGateReason, hasPremiumAccess } from '@/services/panel-gating';
@@ -162,7 +160,6 @@ export const DEFERRED_PANEL_NATURAL_FOOTPRINTS: Readonly<Record<string, Deferred
 
 const DEFERRED_DYNAMIC_PANEL_FOOTPRINTS: Readonly<Record<string, DeferredPanelShellFootprint>> = {
   'cw-': { rowSpan: 2 },
-  'mcp-': { rowSpan: 2 },
 };
 
 const DEFERRED_PANEL_RETRY_DELAY_MS = 1_000;
@@ -984,14 +981,14 @@ export class PanelLayoutManager implements AppModule {
     bottomSet: string[],
   ): void {
     const isDynamicPanel = (k: string) =>
-      !ALL_PANELS[k] && (k === 'runtime-config' || k.startsWith('cw-') || k.startsWith('mcp-'));
+      !ALL_PANELS[k] && (k === 'runtime-config' || k.startsWith('cw-'));
 
     const next: Record<string, PanelConfig> = {};
     for (const [key, config] of Object.entries(panelSettings)) {
       next[key] = { ...config };
     }
     // Carry over panels missing from the snapshot: dynamic panels (custom
-    // widgets / MCP / desktop config created after the snapshot) keep their
+    // widgets / desktop config created after the snapshot) keep their
     // current config so they don't get orphaned visible-but-untracked;
     // panels added to the app since the snapshot seed from variant defaults
     // (same formula as the App.ts settings merge).
@@ -2073,21 +2070,6 @@ export class PanelLayoutManager implements AppModule {
       );
     }
 
-    for (const spec of loadMcpPanels()) {
-      if (!this.ctx.panelSettings[spec.id]) {
-        this.ctx.panelSettings[spec.id] = { name: spec.title, enabled: true, priority: 3 };
-      }
-      const capturedSpec = spec;
-      this.lazyPanel(spec.id, () =>
-        this.importPanel(
-          spec.id,
-          () => import('@/components/McpDataPanel'),
-          'McpDataPanel',
-          (McpDataPanel) => new McpDataPanel(capturedSpec),
-        ),
-      );
-    }
-
     const variantOrder = (VARIANT_DEFAULTS[SITE_VARIANT] ?? VARIANT_DEFAULTS['full'] ?? []).filter(k => k !== 'map');
     const activePanelSet = new Set(Object.keys(this.ctx.panelSettings));
     const crossVariantKeys = Object.keys(this.ctx.panelSettings).filter(k => !variantOrder.includes(k) && k !== 'map');
@@ -2181,7 +2163,7 @@ export class PanelLayoutManager implements AppModule {
     });
     panelsGrid.appendChild(addPanelBlock);
 
-    // Always create Pro and MCP add-panel blocks — show/hide reactively via auth state.
+    // Always create the Pro add-panel block; show/hide reactively via auth state.
     const proBlock = document.createElement('button');
     proBlock.className = 'add-panel-block ai-widget-block ai-widget-block-pro';
     proBlock.setAttribute('aria-label', t('widgets.createInteractive'));
@@ -2206,30 +2188,7 @@ export class PanelLayoutManager implements AppModule {
     });
     panelsGrid.appendChild(proBlock);
 
-    const mcpBlock = document.createElement('button');
-    mcpBlock.className = 'add-panel-block mcp-panel-block';
-    mcpBlock.setAttribute('aria-label', t('mcp.connectPanel'));
-    const mcpIcon = document.createElement('span');
-    mcpIcon.className = 'add-panel-block-icon';
-    mcpIcon.textContent = '\u26a1';
-    const mcpLabel = document.createElement('span');
-    mcpLabel.className = 'add-panel-block-label';
-    mcpLabel.textContent = t('mcp.connectPanel');
-    const mcpBadge = document.createElement('span');
-    mcpBadge.className = 'widget-pro-badge';
-    mcpBadge.textContent = t('widgets.proBadge');
-    mcpBlock.appendChild(mcpIcon);
-    mcpBlock.appendChild(mcpLabel);
-    mcpBlock.appendChild(mcpBadge);
-    mcpBlock.addEventListener('click', () => {
-      void import('@/components/McpConnectModal').then((m) => m.openMcpConnectModal({
-        onComplete: (spec) => this.addMcpPanel(spec),
-      })).catch((err) => console.error('[mcp-connect] failed to lazy-load McpConnectModal', err));
-    });
-    panelsGrid.appendChild(mcpBlock);
-
-    // Reactively show/hide Pro-only UI blocks ("Create Interactive Widget" +
-    // "Connect MCP" CTAs) based on premium access.
+    // Reactively show/hide Pro-only UI blocks based on premium access.
     //
     // hasPremiumAccess() folds in isEntitled() (Convex Dodo entitlement) per
     // panel-gating.ts:11-27 — so a paying subscriber whose Clerk publicMetadata
@@ -2244,7 +2203,7 @@ export class PanelLayoutManager implements AppModule {
     // last (typically entitlements) is the one that flips the CTAs visible.
     // Mirrors the same dual-subscription wiring used by updatePanelGating
     // for existing panels (see lines ~259 and ~282).
-    const proBlocks = [proBlock, mcpBlock];
+    const proBlocks = [proBlock];
     const applyProBlockGating = (isPro: boolean) => {
       for (const block of proBlocks) {
         block.style.display = isPro ? '' : 'none';
@@ -2320,7 +2279,7 @@ export class PanelLayoutManager implements AppModule {
     if (import.meta.env.DEV) {
       const configured = new Set(Object.keys(ALL_PANELS).filter(k => k !== 'map'));
       const created = new Set(Object.keys(this.ctx.panels));
-      const extra = [...created].filter(k => !configured.has(k) && k !== 'runtime-config' && !k.startsWith('cw-') && !k.startsWith('mcp-'));
+      const extra = [...created].filter(k => !configured.has(k) && k !== 'runtime-config' && !k.startsWith('cw-'));
       if (extra.length) console.warn('[PanelLayoutManager] Panels created but not in ALL_PANELS:', extra);
     }
   }
@@ -2483,20 +2442,6 @@ export class PanelLayoutManager implements AppModule {
       () => import('@/components/CustomWidgetPanel'),
       'CustomWidgetPanel',
       (CustomWidgetPanel) => new CustomWidgetPanel(spec),
-    ).then((panel) => {
-      if (panel) this.addDynamicPanel(spec.id, panel);
-    });
-  }
-
-  addMcpPanel(spec: McpPanelSpec): void {
-    saveMcpPanel(spec);
-    this.ctx.panelSettings[spec.id] = { name: spec.title, enabled: true, priority: 3 };
-    saveToStorage(STORAGE_KEYS.panels, this.ctx.panelSettings);
-    void this.importPanel(
-      spec.id,
-      () => import('@/components/McpDataPanel'),
-      'McpDataPanel',
-      (McpDataPanel) => new McpDataPanel(spec),
     ).then((panel) => {
       if (panel) this.addDynamicPanel(spec.id, panel);
     });

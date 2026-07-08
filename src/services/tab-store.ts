@@ -63,7 +63,7 @@ export function saveTabsState(state: TabsState): void {
 /**
  * Panel selection for a fresh tab: the variant's default panels.
  * Reuses the mission-preset reset path so dynamic panels (custom widgets,
- * MCP panels, desktop runtime-config) survive with their current config.
+ * desktop runtime-config) survive with their current config.
  */
 export function buildDefaultTabPanels(
   currentPanelSettings: Record<string, PanelConfig>,

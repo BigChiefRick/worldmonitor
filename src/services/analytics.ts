@@ -79,10 +79,6 @@ const EVENTS = {
   'widget-ai-success': true,
   // WM Analyst dashboard control
   'analyst-control-action': true,
-  // MCP
-  'mcp-connect-attempt': true,
-  'mcp-connect-success': true,
-  'mcp-panel-add': true,
   // WebMCP (in-page agent tool surface)
   'webmcp-registered': true,
   'webmcp-tool-invoked': true,

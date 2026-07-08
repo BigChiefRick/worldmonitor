@@ -111,8 +111,8 @@ describe('getProPanelKeys (mobile nav PRO chip)', () => {
     assert.deepEqual(result.sort(), ['chat-analyst', 'stock-analysis']);
   });
 
-  it('drops unknown keys (custom widgets / MCP panels)', () => {
-    const result = getProPanelKeys(settings({ 'cw-abc123': true, 'mcp-panel-1': true }), 'full');
+  it('drops unknown keys and custom widgets', () => {
+    const result = getProPanelKeys(settings({ 'cw-abc123': true, 'unknown-panel-1': true }), 'full');
     assert.deepEqual(result, []);
   });
 

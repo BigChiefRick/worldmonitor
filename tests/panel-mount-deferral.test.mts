@@ -327,7 +327,6 @@ describe('panel mount deferral', () => {
     const document = installDom();
     const dynamicFootprints = {
       'cw-': { rowSpan: 2 },
-      'mcp-': { rowSpan: 2 },
     };
 
     const customShell = createDeferredPanelShell(
@@ -335,22 +334,10 @@ describe('panel mount deferral', () => {
       'Custom Widget',
       getDeferredPanelShellFootprint({ panelId: 'cw-example', dynamicFootprints }),
     );
-    const mcpShell = createDeferredPanelShell(
-      'mcp-example',
-      'MCP Data',
-      getDeferredPanelShellFootprint({
-        panelId: 'mcp-example',
-        dynamicFootprints,
-        savedCollapsed: { 'mcp-example': true },
-      }),
-    );
     document.body.appendChild(customShell);
-    document.body.appendChild(mcpShell);
 
     assert.equal(customShell.classList.contains('span-2'), true);
-    assert.equal(mcpShell.classList.contains('span-2'), true);
-    assert.equal(mcpShell.classList.contains('panel-collapsed'), true);
-    assert.equal(countInteractiveControls(mcpShell), 0);
+    assert.equal(countInteractiveControls(customShell), 0);
   });
 
   it('rejects out-of-range or non-integer saved spans and falls back to the natural footprint', () => {

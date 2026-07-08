@@ -34,7 +34,6 @@ const SHELL_KEY_PREFIXES = [
   'connectivity.',
   'premium.',
   'auth.',
-  'mcp.',
   'widgets.',
   'countryBrief.levels.',
   'countryBrief.trends.',

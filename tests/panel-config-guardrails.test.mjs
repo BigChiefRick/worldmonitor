@@ -461,15 +461,13 @@ describe('panel-config guardrails', () => {
     );
   });
 
-  it('reserves deferred shells for dynamic custom and MCP panel footprints', () => {
+  it('reserves deferred shells for dynamic custom panel footprints', () => {
     const dynamicEntries = deferredDynamicPanelFootprintRegistryEntries();
     assert.match(dynamicEntries.get('cw-') ?? '', /rowSpan:\s*2/, 'cw- dynamic shell row span missing');
-    assert.match(dynamicEntries.get('mcp-') ?? '', /rowSpan:\s*2/, 'mcp- dynamic shell row span missing');
     assert.equal(dynamicConstructorRowSpan('CustomWidgetPanel.ts', 'custom-widget-panel'), 2);
-    assert.equal(dynamicConstructorRowSpan('McpDataPanel.ts', 'mcp-data-panel'), 2);
   });
 
-  it('runs dynamic custom and MCP panels through the mounted-panel hydration path', () => {
+  it('runs dynamic custom panels through the mounted-panel hydration path', () => {
     const helperStart = panelLayoutSrc.indexOf('private addDynamicPanel(');
     assert.notEqual(helperStart, -1, 'expected addDynamicPanel helper in panel-layout.ts');
     const helperEnd = panelLayoutSrc.indexOf('addCustomWidget(spec:', helperStart);
@@ -478,28 +476,24 @@ describe('panel-config guardrails', () => {
     assert.match(
       addDynamicPanel,
       /this\.afterPanelMounted\(key, panel\);/,
-      'custom and MCP panels added after startup must run afterPanelMounted so initial hydration can be scheduled',
+      'custom panels added after startup must run afterPanelMounted so initial hydration can be scheduled',
     );
 
-    for (const methodName of ['addCustomWidget', 'addMcpPanel']) {
-      const methodStart = panelLayoutSrc.indexOf(`${methodName}(spec:`);
-      assert.notEqual(methodStart, -1, `expected ${methodName} method in panel-layout.ts`);
-      const methodEnd = methodName === 'addCustomWidget'
-        ? panelLayoutSrc.indexOf('addMcpPanel(spec:', methodStart)
-        : panelLayoutSrc.indexOf('private getSavedPanelOrder', methodStart);
-      assert.ok(methodEnd > methodStart, `expected ${methodName} method boundary in panel-layout.ts`);
-      const method = panelLayoutSrc.slice(methodStart, methodEnd);
-      assert.match(
-        method,
-        /this\.importPanel\(/,
-        `${methodName} must use the shared guarded import path`,
-      );
-      assert.match(
-        method,
-        /this\.addDynamicPanel\(spec\.id, panel\);/,
-        `${methodName} must insert through addDynamicPanel() so notifyConnected/afterPanelMounted run`,
-      );
-    }
+    const methodStart = panelLayoutSrc.indexOf('addCustomWidget(spec:');
+    assert.notEqual(methodStart, -1, 'expected addCustomWidget method in panel-layout.ts');
+    const methodEnd = panelLayoutSrc.indexOf('private getSavedPanelOrder', methodStart);
+    assert.ok(methodEnd > methodStart, 'expected addCustomWidget method boundary in panel-layout.ts');
+    const method = panelLayoutSrc.slice(methodStart, methodEnd);
+    assert.match(
+      method,
+      /this\.importPanel\(/,
+      'addCustomWidget must use the shared guarded import path',
+    );
+    assert.match(
+      method,
+      /this\.addDynamicPanel\(spec\.id, panel\);/,
+      'addCustomWidget must insert through addDynamicPanel() so notifyConnected/afterPanelMounted run',
+    );
   });
 
   it('every API-key-entitled premium panel is in WEB_PREMIUM_PANELS (anon lock-CTA invariant)', () => {
@@ -664,21 +658,21 @@ describe('panel-config guardrails', () => {
   });
 
   // Guards the convention that App.ts isDynamicPanel() relies on: the `cw-`
-  // (custom widget) and `mcp-` prefixes are reserved for runtime-created,
-  // user-owned panels. A *registered* built-in using either prefix would be
+  // prefix is reserved for runtime-created,
+  // user-owned panels. A *registered* built-in using this prefix would be
   // misclassified as dynamic — surviving variant resets it should undergo and
   // dodging enforceFreeTierLimits gating. The ALL_PANELS membership check in
   // isDynamicPanel handles the collision at runtime; this locks the invariant
   // at its source so a mis-prefixed registration fails CI instead.
-  it('no registered panel uses a reserved dynamic-panel prefix (cw-/mcp-)', () => {
+  it('no registered panel uses a reserved dynamic-panel prefix (cw-)', () => {
     const collisions = [...allRegistryPanelIds()]
-      .filter((id) => id.startsWith('cw-') || id.startsWith('mcp-'))
+      .filter((id) => id.startsWith('cw-'))
       .sort();
     assert.deepStrictEqual(
       collisions,
       [],
       `Registered built-in panels using a reserved dynamic-panel prefix:\n  ${collisions.join(', ')}\n` +
-      `App.ts isDynamicPanel() treats cw-/mcp- keys as user-created widgets. A built-in with this\n` +
+      `App.ts isDynamicPanel() treats cw- keys as user-created widgets. A built-in with this\n` +
       `prefix would be skipped on variant switches and bypass free-tier gating. Rename to a\n` +
       `non-reserved prefix.`,
     );

@@ -14,8 +14,6 @@ import {
   countFreePanelCapUsage,
   isFreePanelCapCounted,
 } from '@/config/panels';
-import type { McpDataPanel } from '@/components/McpDataPanel';
-import { deleteMcpPanel, getMcpPanel, saveMcpPanel } from '@/services/mcp-store';
 import type { PanelConfig, MapLayers, MilitaryFlight } from '@/types';
 import type { MapView } from '@/components/MapContainer';
 import type { PositionSample } from '@/services/aviation';
@@ -545,18 +543,6 @@ export class EventHandlerManager implements AppModule {
         return;
       }
 
-      if (panelId.startsWith('mcp-')) {
-        if (!window.confirm(t('mcp.confirmDelete'))) return;
-        deleteMcpPanel(panelId);
-        const panel = this.ctx.panels[panelId];
-        panel?.destroy();
-        delete this.ctx.panels[panelId];
-        delete this.ctx.panelSettings[panelId];
-        saveToStorage(STORAGE_KEYS.panels, this.ctx.panelSettings);
-        panel?.getElement()?.remove();
-        return;
-      }
-
       const config = this.ctx.panelSettings[panelId];
       if (!config) return;
       config.enabled = false;
@@ -586,18 +572,6 @@ export class EventHandlerManager implements AppModule {
       })).catch((err) => console.error('[widget-chat] failed to lazy-load WidgetChatModal', err));
     }) as EventListener;
     this.ctx.container.addEventListener('wm:widget-modify', this.boundWidgetModifyHandler);
-
-    this.ctx.container.addEventListener('wm:mcp-configure', ((e: CustomEvent<{ panelId: string }>) => {
-      const spec = getMcpPanel(e.detail.panelId);
-      if (!spec) return;
-      void import('@/components/McpConnectModal').then((m) => m.openMcpConnectModal({
-        existingSpec: spec,
-        onComplete: (updated) => {
-          saveMcpPanel(updated);
-          (this.ctx.panels[updated.id] as McpDataPanel | undefined)?.updateSpec(updated);
-        },
-      })).catch((err) => console.error('[mcp-connect] failed to lazy-load McpConnectModal', err));
-    }) as EventListener);
 
     // undo via Ctrl/Cmd+Z
     this.boundUndoHandler = (e: KeyboardEvent) => {

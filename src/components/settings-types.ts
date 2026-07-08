@@ -9,5 +9,4 @@ export type UnifiedSettingsTabId =
   | 'panels'
   | 'sources'
   | 'notifications'
-  | 'api-keys'
-  | 'mcp-clients';
+  | 'api-keys';

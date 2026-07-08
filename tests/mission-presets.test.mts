@@ -4,7 +4,7 @@ import { build } from 'esbuild';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import type { MapLayers, PanelConfig } from '../src/types/index.ts';
 import {
@@ -453,7 +453,6 @@ async function loadEventHandlerManager(): Promise<EventHandlerManagerCtor> {
     `],
     ['@/services/i18n', 'export function t(key) { return key; }'],
     ['@/services/widget-store', 'export function deleteWidget(){} export function getWidget(){ return null; } export function saveWidget(){} export function isProUser(){ return true; }'],
-    ['@/services/mcp-store', 'export function deleteMcpPanel(){} export function getMcpPanel(){ return null; } export function saveMcpPanel(){}'],
     ['@/services/runtime', 'export function isDesktopRuntime(){ return false; }'],
     ['@/services/tauri-bridge', 'export async function invokeTauri(){ return null; }'],
     ['@/services/gps-interference', 'export function getCachedGpsInterference(){ return null; }'],
@@ -473,8 +472,6 @@ async function loadEventHandlerManager(): Promise<EventHandlerManagerCtor> {
     ['@/components/LlmStatusIndicator', 'export class LlmStatusIndicator { getElement(){ return document.createElement("div"); } update(){} }'],
     ['@/components/CustomWidgetPanel', 'export class CustomWidgetPanel { constructor(spec){ this.spec = spec; } getElement(){ return document.createElement("div"); } }'],
     ['@/components/WidgetChatModal', 'export function openWidgetChatModal(){}'],
-    ['@/components/McpDataPanel', 'export class McpDataPanel { constructor(spec){ this.spec = spec; } getElement(){ return document.createElement("div"); } }'],
-    ['@/components/McpConnectModal', 'export function openMcpConnectModal(){}'],
     ['@/components/DownloadBanner', 'export function detectPlatform(){ return "web"; } export const allButtons = []; export function buttonsForPlatform(){ return []; }'],
     ['@/components/UnifiedSettings', 'export class UnifiedSettings { refreshPanelToggles(){} open(){} }'],
     ['@/components/AuthLauncher', 'export class AuthLauncher { open(){} close(){} destroy(){} }'],
@@ -496,7 +493,7 @@ async function loadEventHandlerManager(): Promise<EventHandlerManagerCtor> {
   };
 
   const result = await build({
-    entryPoints: [new URL('../src/app/event-handlers.ts', import.meta.url).pathname],
+    entryPoints: [fileURLToPath(new URL('../src/app/event-handlers.ts', import.meta.url))],
     bundle: true,
     format: 'esm',
     platform: 'browser',
@@ -524,7 +521,7 @@ function makePanelSettings(variant: string): Record<string, PanelConfig> {
   }
   settings['runtime-config'] = { name: 'Desktop Configuration', enabled: true, priority: 2 };
   settings['cw-market-note'] = { name: 'Market Note', enabled: true, priority: 3 };
-  settings['mcp-risk-feed'] = { name: 'Risk Feed', enabled: false, priority: 3 };
+  settings['cw-risk-feed'] = { name: 'Risk Feed', enabled: false, priority: 3 };
   return settings;
 }
 
@@ -537,7 +534,7 @@ function enabledPanelKeys(settings: Record<string, PanelConfig>): string[] {
 
 function enabledWorkspacePanelKeys(settings: Record<string, PanelConfig>): string[] {
   return enabledPanelKeys(settings).filter(
-    (key) => key !== 'map' && key !== 'runtime-config' && !key.startsWith('cw-') && !key.startsWith('mcp-'),
+    (key) => key !== 'map' && key !== 'runtime-config' && !key.startsWith('cw-'),
   );
 }
 
@@ -659,7 +656,7 @@ describe('applyMissionPresetToState', () => {
     assert.equal(applied.panelSettings['strategic-risk']?.enabled, true);
     assert.equal(applied.panelSettings.markets?.enabled, false);
     assert.equal(applied.panelSettings['cw-market-note']?.enabled, true);
-    assert.equal(applied.panelSettings['mcp-risk-feed']?.enabled, false);
+    assert.equal(applied.panelSettings['cw-risk-feed']?.enabled, false);
     assert.deepEqual(applied.panelOrder.slice(0, 5), [
       'live-news',
       'insights',
@@ -682,7 +679,7 @@ describe('applyMissionPresetToState', () => {
           variant,
         );
         for (const panelId of enabledPanelKeys(applied.panelSettings)) {
-          if (panelId === 'map' || panelId === 'runtime-config' || panelId.startsWith('cw-') || panelId.startsWith('mcp-')) {
+          if (panelId === 'map' || panelId === 'runtime-config' || panelId.startsWith('cw-')) {
             continue;
           }
           assert.ok(

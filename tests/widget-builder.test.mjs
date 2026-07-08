@@ -1855,7 +1855,7 @@ describe('widget-agent relay — error classifier', () => {
 // panel-layout — Pro CTAs must re-evaluate on Convex entitlement updates
 // ---------------------------------------------------------------------------
 //
-// "Create Interactive Widget" (proBlock) and "Connect MCP" (mcpBlock) are
+// "Create Interactive Widget" (proBlock) is
 // gated by applyProBlockGating(hasPremiumAccess(...)). For a paying Dodo
 // subscriber whose Clerk publicMetadata.plan is never written, hasPremiumAccess
 // only flips true once the Convex entitlement snapshot lands via
@@ -1872,7 +1872,7 @@ describe('panel-layout — Pro add-block gating reacts to entitlement updates', 
     );
   });
 
-  it('proBlock + mcpBlock gating subscribes to BOTH auth and entitlement changes', () => {
+  it('proBlock gating subscribes to BOTH auth and entitlement changes', () => {
     // Anchor on the gating function to scope the search to its surroundings.
     const gateFnIdx = layout.indexOf('applyProBlockGating');
     assert.ok(gateFnIdx !== -1, 'applyProBlockGating not found in panel-layout');

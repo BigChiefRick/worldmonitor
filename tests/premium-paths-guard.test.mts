@@ -38,7 +38,7 @@ import { PREMIUM_RPC_PATHS } from '../src/shared/premium-paths.ts';
 
 const PREMIUM_FETCH_BYPASS_ALLOWLIST: Record<string, string> = {
   '/api/widget-agent':
-    'WidgetChatModal.ts and McpDataPanel.ts call widgetAgentUrl() via plain ' +
+    'WidgetChatModal.ts calls widgetAgentUrl() via plain ' +
     'fetch() with their own auth surface (X-Widget-Key / X-Pro-Key / Bearer) ' +
     'rather than premiumFetch.',
   '/api/me/entitlement':

@@ -318,7 +318,8 @@
     "airlineIntel": "✈️ 航空公司情报",
     "consumerPrices": "消费者价格",
     "marketBreadth": "市场广度",
-    "climateNews": "气候新闻"
+    "climateNews": "气候新闻",
+    "ukraineAirAlerts": "Ukraine Air Alerts"
   },
   "commands": {
     "prefixes": {
@@ -2343,6 +2344,15 @@
         "compactHours": "{{count}}h",
         "compactDays": "{{count}}d"
       }
+    },
+    "ukraineAirAlerts": {
+      "checking": "Checking Ukraine air alerts...",
+      "noAlerts": "No active Ukraine air alerts - all clear",
+      "notConfigured": "Alerts.in.ua API token not configured",
+      "activeAlerts": "{{count}} active Ukraine alert(s)",
+      "oblastSummary": "{{count}} oblast(s) affected",
+      "justNow": "just now",
+      "infoTooltip": "<strong>Ukraine Air Alerts</strong><br>Active air raid and threat alerts from Alerts.in.ua.<br><br>Requires ALERTS_IN_UA_API_TOKEN. The token stays server-side and the panel polls through the local/API proxy."
     }
   },
   "popups": {
@@ -3106,7 +3116,9 @@
       "orefSirens1": "实时以色列导弹和火箭警报",
       "orefSirens2": "警报区域地图及威胁分类",
       "telegramIntel1": "精选 Telegram 开源情报频道",
-      "telegramIntel2": "近实时冲突与地缘政治更新"
+      "telegramIntel2": "近实时冲突与地缘政治更新",
+      "ukraineAirAlerts1": "Active Ukraine air raid and threat alerts",
+      "ukraineAirAlerts2": "Server-side Alerts.in.ua token protection"
     }
   },
   "auth": {

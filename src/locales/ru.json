@@ -318,7 +318,8 @@
     "consumerPrices": "Потребительские цены",
     "fearGreed": "Страх и жадность",
     "marketBreadth": "Ширина рынка",
-    "climateNews": "Новости климата"
+    "climateNews": "Новости климата",
+    "ukraineAirAlerts": "Ukraine Air Alerts"
   },
   "commands": {
     "prefixes": {
@@ -2375,6 +2376,15 @@
         "compactHours": "{{count}}h",
         "compactDays": "{{count}}d"
       }
+    },
+    "ukraineAirAlerts": {
+      "checking": "Checking Ukraine air alerts...",
+      "noAlerts": "No active Ukraine air alerts - all clear",
+      "notConfigured": "Alerts.in.ua API token not configured",
+      "activeAlerts": "{{count}} active Ukraine alert(s)",
+      "oblastSummary": "{{count}} oblast(s) affected",
+      "justNow": "just now",
+      "infoTooltip": "<strong>Ukraine Air Alerts</strong><br>Active air raid and threat alerts from Alerts.in.ua.<br><br>Requires ALERTS_IN_UA_API_TOKEN. The token stays server-side and the panel polls through the local/API proxy."
     }
   },
   "popups": {
@@ -3138,7 +3148,9 @@
       "orefSirens1": "Оповещения об израильских ракетах и снарядах в реальном времени",
       "orefSirens2": "Зонирование сирен с классификацией угроз",
       "telegramIntel1": "Избранные каналы Telegram OSINT",
-      "telegramIntel2": "Обновления по конфликтам и геополитике в режиме реального времени"
+      "telegramIntel2": "Обновления по конфликтам и геополитике в режиме реального времени",
+      "ukraineAirAlerts1": "Active Ukraine air raid and threat alerts",
+      "ukraineAirAlerts2": "Server-side Alerts.in.ua token protection"
     }
   },
   "auth": {

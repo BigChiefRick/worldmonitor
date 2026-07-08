@@ -318,7 +318,8 @@
     "consumerPrices": "Giá tiêu dùng",
     "fearGreed": "Fear & Greed",
     "marketBreadth": "Market Breadth",
-    "climateNews": "Tin tức về Khí hậu"
+    "climateNews": "Tin tức về Khí hậu",
+    "ukraineAirAlerts": "Ukraine Air Alerts"
   },
   "commands": {
     "prefixes": {
@@ -2343,6 +2344,15 @@
         "compactHours": "{{count}}h",
         "compactDays": "{{count}}d"
       }
+    },
+    "ukraineAirAlerts": {
+      "checking": "Checking Ukraine air alerts...",
+      "noAlerts": "No active Ukraine air alerts - all clear",
+      "notConfigured": "Alerts.in.ua API token not configured",
+      "activeAlerts": "{{count}} active Ukraine alert(s)",
+      "oblastSummary": "{{count}} oblast(s) affected",
+      "justNow": "just now",
+      "infoTooltip": "<strong>Ukraine Air Alerts</strong><br>Active air raid and threat alerts from Alerts.in.ua.<br><br>Requires ALERTS_IN_UA_API_TOKEN. The token stays server-side and the panel polls through the local/API proxy."
     }
   },
   "popups": {
@@ -3106,7 +3116,9 @@
       "orefSirens1": "Cảnh báo tên lửa và rocket Israel theo thời gian thực",
       "orefSirens2": "Lập bản đồ vùng còi với phân loại mối đe dọa",
       "telegramIntel1": "Các kênh OSINT Telegram được chọn lọc",
-      "telegramIntel2": "Các cập nhật xung đột và địa chính trị gần thời gian thực"
+      "telegramIntel2": "Các cập nhật xung đột và địa chính trị gần thời gian thực",
+      "ukraineAirAlerts1": "Active Ukraine air raid and threat alerts",
+      "ukraineAirAlerts2": "Server-side Alerts.in.ua token protection"
     }
   },
   "auth": {

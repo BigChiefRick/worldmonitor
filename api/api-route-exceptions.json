@@ -348,6 +348,13 @@
       "removal_issue": null
     },
     {
+      "path": "api/ukraine-air-alerts.js",
+      "category": "upstream-proxy",
+      "reason": "Server-side proxy to Alerts.in.ua active air alert feed. Shape is upstream's and requires a token that must not be exposed client-side.",
+      "owner": "@BigChiefRick",
+      "removal_issue": null
+    },
+    {
       "path": "api/rss-proxy.js",
       "category": "upstream-proxy",
       "reason": "Generic RSS/Atom XML proxy for CORS-blocked feeds. Response is XML, not JSON.",
